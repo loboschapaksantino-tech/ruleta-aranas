@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es-AR" data-three="__THREE__" data-lan="__LAN__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#150e0c">
+<title>Ruleta de Arañas · Edición Argentina</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="/main.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <g id="bicho" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-10-6 -26-18 -32-31 M-14-3 -35-7 -45-18 M-16 3 -36 6 -45 20 M-10 9 -25 17 -27 31 M10-6 26-18 32-31 M14-3 35-7 45-18 M16 3 36 6 45 20 M10 9 25 17 27 31" stroke-width="5.5" fill="none"/>
+  <ellipse rx="19" ry="18" fill="currentColor"/>
+  <g stroke="none" fill="#fff1c9"><ellipse cx="-7" cy="3" rx="5" ry="6"/><ellipse cx="6" cy="3" rx="5" ry="6"/></g>
+  <g fill="#20100b" stroke="none"><circle cx="-6" cy="5" r="2.6"/><circle cx="7" cy="5" r="2.6"/></g>
+ </g>
+ <symbol id="copa" viewBox="0 0 24 34">
+ <path fill="#efa82e" stroke="#792f1d" stroke-width="1.4" d="M4 4h16l-2 5c6 13-5 10-5 15v3l7 3H4l7-3v-3C11 19 0 22 6 9Z"/>
+ <path stroke="#912a1f" stroke-width="2" d="M4 5h16M6 10h12M6 17h12M9 23h6M6 29h12"/><path fill="#267677" d="m12 10 3 4-3 4-3-4Z"/>
+ </symbol>
+</defs></svg>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="shade"></div>
+<div id="targets" hidden aria-label="Tablero de tazas"></div>
+<div id="flash"></div>
+<header>
+ <div id="status"><i></i><span>Conectando…</span></div>
+ <button id="mute" class="round" aria-label="Silenciar sonido" title="Sonido"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+ <button id="gear" class="round" title="Opciones" aria-label="Opciones"><svg viewBox="0 0 24 24"><path d="M3 6h10m4 0h4M3 12h4m4 0h10M3 18h10m4 0h4"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></button>
+</header>
+<main id="menu" class="center">
+ <form id="home">
+  <h1 aria-label="Ruleta de Arañas, Edición Argentina">
+   <svg viewBox="0 -32 540 337" aria-hidden="true">
+    <defs>
+      <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#fff7d2"/><stop offset=".53" stop-color="#ffe599"/><stop offset="1" stop-color="#ec9e39"/></linearGradient>
+      <path id="curve" d="M20 238 Q270 186 520 238"/>
+    </defs>
+    <g transform="translate(0,-33)">
+    <path d="M270-500V39" stroke="#ffd082" stroke-width="2"/>
+    <g transform="translate(270,43)" class="mascot" color="#180d0e"><use href="#bicho"/></g>
+    <path d="M67 101h67m272 0h67M93 108h41m272 0h41" stroke="#e2a654" stroke-width="2"/>
+    <text x="270" y="116" text-anchor="middle" font-weight="900" font-size="38" letter-spacing="5" fill="#fff0c9" stroke="#2c1009" stroke-width="6" paint-order="stroke" textLength="246" lengthAdjust="spacingAndGlyphs">RULETA DE</text>
+    </g>
+    <g text-anchor="middle" font-weight="900">
+     <g font-family="Impact, Haettenschweiler, Arial Black, sans-serif" font-size="119" stroke-linejoin="round" paint-order="stroke" stroke-width="13">
+      <text fill="#912d16" stroke="#230e08" dy="8"><textPath href="#curve" startOffset="50%" textLength="487" lengthAdjust="spacingAndGlyphs">ARAÑAS</textPath></text>
+      <text fill="url(#ink)" stroke="#32150c" stroke-width="8"><textPath href="#curve" startOffset="50%" textLength="487" lengthAdjust="spacingAndGlyphs">ARAÑAS</textPath></text>
+     </g>
+     <path fill="#42819a" stroke="#27100a" stroke-width="3" d="M69 244h402l-15 19 14 19-62-5H132l-62 5 14-19Z"/>
+     <path fill="#90d3e5" stroke="#1f1714" stroke-width="3" d="M120 238Q270 214 420 238v47Q270 263 120 285Z"/>
+     <path fill="#fff4da" d="M122 248Q270 226 418 248v26Q270 254 122 274Z"/>
+     <path id="flag" fill="none" d="M123 268Q270 248 417 268"/>
+     <text font-family="Georgia,serif" font-size="18" letter-spacing="2" fill="#301e17"><textPath href="#flag" startOffset="50%">EDICIÓN ARGENTINA</textPath></text>
+    </g>
+   </svg>
+  </h1>
+  <label class="field"><span>Tu apodo</span><input id="nick" required maxlength="14" autocomplete="nickname" placeholder="Escribí tu nombre"></label>
+  <div id="new">
+    <button class="btn red" id="create" type="submit"><b>＋</b>Crear sala</button>
+    <button class="btn" type="button" id="showJoin"><b>↪</b>Unirme con código</button>
+  </div>
+  <div id="join" hidden>
+    <input id="code" aria-label="Código de sala" placeholder="MATE" maxlength="4" autocapitalize="characters" autocomplete="off">
+    <button class="btn red" type="submit">Entrar a la sala</button>
+    <button class="link" type="button" id="back">← Volver</button>
+  </div>
+  <button class="link" type="button" id="help">¿Cómo se juega?</button>
+ </form>
+</main>
+<section id="waiting" class="center" hidden><div class="panel">
+ <small>Tu sala</small><h2 id="room"></h2><p>Pasale este código a tu rival.</p>
+ <button class="btn red" id="copy">Copiar link de invitación</button>
+ <input id="manual" readonly hidden aria-label="Enlace para copiar">
+ <p class="waiting">Esperando a tu rival…</p>
+ <button class="link leave">Salir de la sala</button>
+</div></section>
+<section id="hud" hidden>
+ <div id="sheet"></div>
+ <div id="call" aria-live="polite"><small id="stage"></small><strong id="turn"></strong></div>
+ <div id="left" class="hand"></div><div id="right" class="hand"></div>
+ <div id="bottom"><div id="hint"></div><button id="confirm" class="btn red">Esconder las cuatro</button></div>
+</section>
+<section id="end" class="center" hidden><div class="panel">
+ <small id="summary"></small><h2 id="outcome"></h2><p id="score"></p>
+ <button class="btn red" id="again">Revancha</button>
+ <button class="link leave">Salir de la mesa</button>
+</div></section>
+<div id="pause" class="center" hidden><div class="panel"><h3 id="pauseTitle"></h3><p id="seconds"></p><button class="link leave">Salir de la mesa</button></div></div>
+<dialog id="rules" class="panel">
+ <small>Reglamento del club</small><h3>Cómo se juega</h3>
+ <ol>
+ <li>Cada uno arranca con tres vidas. Tocá cuatro tazas para esconder tus arañas. Podés cambiar de idea hasta confirmar.</li>
+ <li>Por turno, levantá una taza cerrada. Si está vacía, ¡zafaste! Si sale una tuya, se escapa. Si sale una rival, perdés una vida.</li>
+ <li>Si coinciden las dos, la tuya se escapa y la otra te pica una sola vez. Después siempre cambia el turno.</li>
+ <li>Con cero vidas, perdés. Si se abren las 16, gana quien tenga más vidas. ¿Empate? ¡Hay revancha!</li>
+ </ol>
+ <button class="btn red ok">¡Dale que va!</button>
+</dialog>
+<dialog id="options" class="panel">
+ <small>El club</small><h3>Opciones</h3>
+ <label><input type="checkbox" id="low"> Calidad baja</label>
+ <label><input type="checkbox" id="reduce"> Reducir movimiento</label>
+ <p id="mode"></p>
+ <button class="btn red ok">Listo</button>
+ <button class="link leave" id="exit">Salir de la mesa</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
